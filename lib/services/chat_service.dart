@@ -67,7 +67,7 @@ class ChatService {
       "message": message ?? '',
       "imageUrl": imageUrl ?? '',
       "type": type,
-      "createdAt": FieldValue.serverTimestamp(),
+      "createdAt": Timestamp.now(),
       'readBy': {senderId: true},
     };
 
@@ -98,7 +98,7 @@ class ChatService {
         .collection(FirebaseCollections.chats)
         .doc(chatId)
         .collection("messages")
-        .orderBy("createdAt", descending: false)
+        .orderBy("createdAt", descending: true)
         .snapshots();
   }
 
@@ -115,6 +115,24 @@ class ChatService {
     await ref.putFile(file);
     final downloadUrl = await ref.getDownloadURL();
     return downloadUrl;
+  }
+
+  /// Listen to all chats where the user is a participant
+  /// Listen to all chats where the user is a participant
+  Stream<QuerySnapshot> getUserChats(String userId, {bool isAdmin = false}) {
+    if (isAdmin) {
+      // Global admin can see all platform chats perfectly
+      return _firestore
+          .collection(FirebaseCollections.chats)
+          .orderBy('updatedAt', descending: true)
+          .snapshots();
+    } else {
+      return _firestore
+          .collection(FirebaseCollections.chats)
+          .where('participants', arrayContains: userId)
+          .orderBy('updatedAt', descending: true)
+          .snapshots();
+    }
   }
 
   /// Mark messages in a chat as read by readerId. This fetches recent unread messages

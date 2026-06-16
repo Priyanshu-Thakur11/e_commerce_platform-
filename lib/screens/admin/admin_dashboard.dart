@@ -5,6 +5,7 @@ import '../../providers/order_provider.dart';
 import '../../providers/auth_provider.dart';
 import 'users_list_screen.dart';
 import '../../core/constants/app_colors.dart';
+import 'admin_chats_screen.dart';
 
 
 class AdminDashboard extends StatelessWidget {
@@ -62,6 +63,17 @@ class AdminDashboard extends StatelessWidget {
                 // Open users list where admin can start chats with individual users
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const UsersListScreen()),
+                );
+              },
+            ),
+            _dashboardCard(
+              title: "Inbox Messages",
+              value: "Chats",
+              icon: Icons.forum,
+              color: Colors.blueAccent,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AdminChatsScreen()),
                 );
               },
             ),

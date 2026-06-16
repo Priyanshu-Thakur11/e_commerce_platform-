@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ecommerce_buyer_appp/providers/cart_provider.dart';
@@ -19,7 +20,6 @@ class _CartScreenState extends State<CartScreen> {
   void initState() {
     super.initState();
     final userId = Provider.of<AuthProvider>(context, listen: false).user?.uid;
-
     if (userId != null) {
       Provider.of<CartProvider>(context, listen: false).listenToCart(userId);
     }
@@ -34,564 +34,89 @@ class _CartScreenState extends State<CartScreen> {
     final userId = authProvider.user?.uid;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF7F8FA),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF7F8FA),
         title: const Text(
-          'My Cart',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 20),
+          'Shopping Bag',
+          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w800, fontSize: 24, letterSpacing: -0.5),
         ),
         centerTitle: false,
-        iconTheme: const IconThemeData(color: Colors.black),
+        iconTheme: const IconThemeData(color: Colors.black87),
       ),
       body: cartProvider.items.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.shopping_cart_outlined, size: 80, color: Colors.grey[300]),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Your Cart is Empty',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Add some products to get started',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[500]),
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Continue Shopping'),
-                  ),
-                ],
-              ),
-            )
-          : Column(
+          ? _buildEmptyCart()
+          : Stack(
               children: [
-                /// Cart Items List
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    itemCount: cartProvider.items.length,
-                    itemBuilder: (context, index) {
-                      final item = cartProvider.items[index];
-                      final itemTotal = item.price * item.quantity;
-
-                      return Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey[200]!, width: 1),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              /// Product Image
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: item.imageUrl.isNotEmpty
-                                    ? Image.network(
-                                        item.imageUrl,
-                                        width: 80,
-                                        height: 80,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => Container(
-                                          width: 80,
-                                          height: 80,
-                                          color: Colors.grey[300],
-                                          child: const Icon(Icons.image),
-                                        ),
-                                      )
-                                    : Container(
-                                        width: 80,
-                                        height: 80,
-                                        color: Colors.grey[300],
-                                        child: const Icon(Icons.image),
-                                      ),
-                              ),
-                              const SizedBox(width: 12),
-
-                              /// Product Info
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.name,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      '₹${item.price.toStringAsFixed(2)}',
-                                      style: const TextStyle(
-                                        color: Colors.green,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-
-                                    /// Quantity Controls
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: Colors.grey[300]!),
-                                            borderRadius: BorderRadius.circular(6),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              InkWell(
-                                                onTap: () {
-                                                  if (userId == null) return;
-                                                  if (item.quantity > 1) {
-                                                    cartProvider.updateQuantity(
-                                                      userId: userId,
-                                                      productId: item.productId,
-                                                      quantity: item.quantity - 1,
-                                                    );
-                                                  }
-                                                },
-                                                child: Container(
-                                                  width: 32,
-                                                  height: 32,
-                                                  alignment: Alignment.center,
-                                                  child: const Icon(Icons.remove, size: 16),
-                                                ),
-                                              ),
-                                              Container(
-                                                width: 40,
-                                                alignment: Alignment.center,
-                                                child: Text(
-                                                  item.quantity.toString(),
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                              ),
-                                              InkWell(
-                                                onTap: () {
-                                                  if (userId == null) return;
-                                                  cartProvider.updateQuantity(
-                                                    userId: userId,
-                                                    productId: item.productId,
-                                                    quantity: item.quantity + 1,
-                                                  );
-                                                },
-                                                child: Container(
-                                                  width: 32,
-                                                  height: 32,
-                                                  alignment: Alignment.center,
-                                                  child: const Icon(Icons.add, size: 16),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Text(
-                                          '₹${itemTotal.toStringAsFixed(2)}',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
-                                            color: Colors.indigo,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              /// Remove Button
-                              IconButton(
-                                icon: Icon(Icons.close, color: Colors.grey[600]),
-                                onPressed: () {
-                                  if (userId == null) return;
-                                  cartProvider.removeItem(
-                                    userId: userId,
-                                    productId: item.productId,
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                // MAIN CART LIST
+                ListView.builder(
+                  padding: const EdgeInsets.only(top: 8, bottom: 200, left: 16, right: 16),
+                  itemCount: cartProvider.items.length,
+                  itemBuilder: (context, index) {
+                    final item = cartProvider.items[index];
+                    final itemTotal = item.price * item.quantity;
+                    return _buildLuxuryCartItem(context, item, itemTotal, cartProvider, userId);
+                  },
                 ),
 
-                /// Price Summary & Checkout
-                SafeArea(
+                // FLOATING CHECKOUT PANEL
+                Align(
+                  alignment: Alignment.bottomCenter,
                   child: Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.only(top: 24, bottom: 32, left: 24, right: 24),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      border: Border(
-                        top: BorderSide(color: Colors.grey[200]!, width: 1),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, -2),
-                        ),
-                      ],
+                      borderRadius: const BorderRadius.only(topLeft: Radius.circular(40), topRight: Radius.circular(40)),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, -10))],
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        /// Price Breakdown
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Subtotal (${cartProvider.items.length} items)',
-                              style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                            ),
-                            Text(
-                              '₹${cartProvider.totalAmount.toStringAsFixed(2)}',
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                            ),
+                            Text('Subtotal', style: TextStyle(color: Colors.grey.shade600, fontSize: 16, fontWeight: FontWeight.w500)),
+                            Text('₹${cartProvider.totalAmount.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Delivery',
-                              style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                            ),
-                            Text(
-                              'FREE',
-                              style: TextStyle(color: Colors.green[600], fontWeight: FontWeight.w600, fontSize: 14),
-                            ),
+                            Text('Shipping', style: TextStyle(color: Colors.grey.shade600, fontSize: 16, fontWeight: FontWeight.w500)),
+                            const Text('Complimentary', style: TextStyle(color: Colors.green, fontWeight: FontWeight.w700, fontSize: 16)),
                           ],
                         ),
-                        const Divider(height: 16),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Divider(height: 1),
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Total Amount',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              '₹${cartProvider.totalAmount.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.indigo,
-                              ),
-                            ),
+                            const Text('Total', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                            Text('₹${cartProvider.totalAmount.toStringAsFixed(2)}', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.black)),
                           ],
                         ),
-                        const SizedBox(height: 16),
-
-                        /// Checkout Button
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: (_isPlacing || userId == null || cartProvider.items.isEmpty)
-                                ? null
-                                : () async {
-                                    setState(() => _isPlacing = true);
-
-                                    try {
-                                      debugPrint('=== Placing Order ===');
-                                      debugPrint('User ID: $userId');
-                                      debugPrint('Cart items: ${cartProvider.items.length}');
-                                      
-                                      final items = cartProvider.items.map((e) => e.toMap()).toList();
-
-                                      debugPrint('Items mapped to order format');
-
-                                      final success = await orderProvider.placeOrder(
-                                        userId: userId,
-                                        items: items,
-                                        totalAmount: cartProvider.totalAmount,
-                                        address: 'Default Address',
-                                      );
-
-                                      debugPrint('Order placement result: $success');
-
-                                      if (success && context.mounted) {
-                                        await cartProvider.clearCart(userId);
-
-                                        // Show prominent success dialog
-                                        if (context.mounted) {
-                                          showDialog(
-                                            context: context,
-                                            barrierDismissible: false,
-                                            builder: (BuildContext ctx) {
-                                              return Dialog(
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(12),
-                                                ),
-                                                child: Padding(
-                                                  padding: const EdgeInsets.all(24),
-                                                  child: Column(
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    children: [
-                                                      Container(
-                                                        width: 60,
-                                                        height: 60,
-                                                        decoration: BoxDecoration(
-                                                          color: Colors.green.withOpacity(0.2),
-                                                          borderRadius: BorderRadius.circular(30),
-                                                        ),
-                                                        child: const Icon(
-                                                          Icons.check_circle,
-                                                          color: Colors.green,
-                                                          size: 40,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 16),
-                                                      const Text(
-                                                        'Order Placed Successfully!',
-                                                        style: TextStyle(
-                                                          fontSize: 18,
-                                                          fontWeight: FontWeight.bold,
-                                                        ),
-                                                        textAlign: TextAlign.center,
-                                                      ),
-                                                      const SizedBox(height: 8),
-                                                      Text(
-                                                        'Your order has been confirmed and will be delivered soon.',
-                                                        style: TextStyle(
-                                                          fontSize: 14,
-                                                          color: Colors.grey[600],
-                                                        ),
-                                                        textAlign: TextAlign.center,
-                                                      ),
-                                                      const SizedBox(height: 24),
-                                                      SizedBox(
-                                                        width: double.infinity,
-                                                        child: ElevatedButton(
-                                                          onPressed: () {
-                                                            Navigator.pop(ctx);
-                                                            if (context.mounted) {
-                                                              Navigator.pushReplacement(
-                                                                context,
-                                                                MaterialPageRoute(builder: (_) => const OrderScreen()),
-                                                              );
-                                                            }
-                                                          },
-                                                          style: ElevatedButton.styleFrom(
-                                                            backgroundColor: Colors.green,
-                                                            padding: const EdgeInsets.symmetric(vertical: 12),
-                                                            shape: RoundedRectangleBorder(
-                                                              borderRadius: BorderRadius.circular(8),
-                                                            ),
-                                                          ),
-                                                          child: const Text(
-                                                            'View Order',
-                                                            style: TextStyle(
-                                                              color: Colors.white,
-                                                              fontWeight: FontWeight.bold,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          );
-                                        }
-                                      } else if (context.mounted) {
-                                        final errorMsg = orderProvider.error ?? 'Failed to place order. Please try again.';
-                                        debugPrint('Order failed with error: $errorMsg');
-                                        
-                                        showDialog(
-                                          context: context,
-                                          builder: (BuildContext ctx) {
-                                            return Dialog(
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(12),
-                                              ),
-                                              child: Padding(
-                                                padding: const EdgeInsets.all(24),
-                                                child: Column(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    Container(
-                                                      width: 60,
-                                                      height: 60,
-                                                      decoration: BoxDecoration(
-                                                        color: Colors.red.withOpacity(0.2),
-                                                        borderRadius: BorderRadius.circular(30),
-                                                      ),
-                                                      child: const Icon(
-                                                        Icons.error_outline,
-                                                        color: Colors.red,
-                                                        size: 40,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 16),
-                                                    const Text(
-                                                      'Order Failed',
-                                                      style: TextStyle(
-                                                        fontSize: 18,
-                                                        fontWeight: FontWeight.bold,
-                                                      ),
-                                                      textAlign: TextAlign.center,
-                                                    ),
-                                                    const SizedBox(height: 8),
-                                                    Text(
-                                                      errorMsg,
-                                                      style: TextStyle(
-                                                        fontSize: 14,
-                                                        color: Colors.grey[600],
-                                                      ),
-                                                      textAlign: TextAlign.center,
-                                                    ),
-                                                    const SizedBox(height: 24),
-                                                    SizedBox(
-                                                      width: double.infinity,
-                                                      child: ElevatedButton(
-                                                        onPressed: () => Navigator.pop(ctx),
-                                                        style: ElevatedButton.styleFrom(
-                                                          backgroundColor: Colors.red,
-                                                          padding: const EdgeInsets.symmetric(vertical: 12),
-                                                          shape: RoundedRectangleBorder(
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                        ),
-                                                        child: const Text(
-                                                          'Try Again',
-                                                          style: TextStyle(
-                                                            color: Colors.white,
-                                                            fontWeight: FontWeight.bold,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      }
-                                    } catch (e) {
-                                      debugPrint('Exception during order placement: $e');
-                                      if (context.mounted) {
-                                        showDialog(
-                                          context: context,
-                                          builder: (BuildContext ctx) {
-                                            return Dialog(
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(12),
-                                              ),
-                                              child: Padding(
-                                                padding: const EdgeInsets.all(24),
-                                                child: Column(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    Container(
-                                                      width: 60,
-                                                      height: 60,
-                                                      decoration: BoxDecoration(
-                                                        color: Colors.red.withOpacity(0.2),
-                                                        borderRadius: BorderRadius.circular(30),
-                                                      ),
-                                                      child: const Icon(
-                                                        Icons.error_outline,
-                                                        color: Colors.red,
-                                                        size: 40,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 16),
-                                                    const Text(
-                                                      'Error',
-                                                      style: TextStyle(
-                                                        fontSize: 18,
-                                                        fontWeight: FontWeight.bold,
-                                                      ),
-                                                      textAlign: TextAlign.center,
-                                                    ),
-                                                    const SizedBox(height: 8),
-                                                    Text(
-                                                      e.toString(),
-                                                      style: TextStyle(
-                                                        fontSize: 14,
-                                                        color: Colors.grey[600],
-                                                      ),
-                                                      textAlign: TextAlign.center,
-                                                    ),
-                                                    const SizedBox(height: 24),
-                                                    SizedBox(
-                                                      width: double.infinity,
-                                                      child: ElevatedButton(
-                                                        onPressed: () => Navigator.pop(ctx),
-                                                        style: ElevatedButton.styleFrom(
-                                                          backgroundColor: Colors.red,
-                                                          padding: const EdgeInsets.symmetric(vertical: 12),
-                                                          shape: RoundedRectangleBorder(
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                        ),
-                                                        child: const Text(
-                                                          'Dismiss',
-                                                          style: TextStyle(
-                                                            color: Colors.white,
-                                                            fontWeight: FontWeight.bold,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      }
-                                    } finally {
-                                      if (mounted) setState(() => _isPlacing = false);
-                                    }
-                                  },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.indigo,
-                              disabledBackgroundColor: Colors.grey[400],
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
+                        const SizedBox(height: 24),
+                        
+                        // LUXURY CHECKOUT BUTTON
+                        InkWell(
+                          onTap: (_isPlacing || userId == null || cartProvider.items.isEmpty) ? null : () => _placeOrder(userId, cartProvider, orderProvider),
+                          child: Container(
+                            height: 60,
+                            decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 5))]),
+                            alignment: Alignment.center,
                             child: _isPlacing
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2.5,
-                                    ),
-                                  )
-                                : const Text(
-                                    'Place Order',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
+                                ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Text('Checkout', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+                                      const SizedBox(width: 8),
+                                      const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+                                    ],
                                   ),
                           ),
                         ),
@@ -601,6 +126,172 @@ class _CartScreenState extends State<CartScreen> {
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _buildLuxuryCartItem(BuildContext context, dynamic item, double itemTotal, CartProvider cartProvider, String? userId) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 5))]),
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // IMAGE
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: item.imageUrl.isNotEmpty
+                ? Image.network(item.imageUrl, width: 90, height: 90, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _placholderImage())
+                : _placholderImage(),
+          ),
+          const SizedBox(width: 16),
+          // DETAILS
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, height: 1.2))),
+                    GestureDetector(
+                      onTap: () { if (userId != null) cartProvider.removeItem(userId: userId, productId: item.productId); },
+                      child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle), child: Icon(Icons.close_rounded, color: Colors.red.shade400, size: 16)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text('₹${item.price.toStringAsFixed(2)}', style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w600, fontSize: 14)),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // QUANTITY CONTROL
+                    Container(
+                      decoration: BoxDecoration(color: const Color(0xFFF7F8FA), borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                      child: Row(
+                        children: [
+                          _quantBtn(Icons.remove_rounded, () { if (userId != null && item.quantity > 1) cartProvider.updateQuantity(userId: userId, productId: item.productId, quantity: item.quantity - 1); }),
+                          Container(width: 30, alignment: Alignment.center, child: Text(item.quantity.toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
+                          _quantBtn(Icons.add_rounded, () { if (userId != null) cartProvider.updateQuantity(userId: userId, productId: item.productId, quantity: item.quantity + 1); }),
+                        ],
+                      ),
+                    ),
+                    Text('₹${itemTotal.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Colors.black)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quantBtn(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(width: 28, height: 28, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)]), child: Icon(icon, size: 16, color: Colors.black87)),
+    );
+  }
+
+  Widget _placholderImage() => Container(width: 90, height: 90, color: Colors.grey.shade100, child: Icon(Icons.shopping_bag_rounded, color: Colors.grey.shade300, size: 30));
+
+  Widget _buildEmptyCart() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20)]), child: const Icon(Icons.shopping_bag_outlined, size: 60, color: Colors.black87)),
+          const SizedBox(height: 24),
+          const Text('Your Bag is Empty', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Text('Sign in or add items to see them here.', style: TextStyle(fontSize: 15, color: Colors.grey.shade500)),
+          const SizedBox(height: 48),
+          InkWell(
+            onTap: () => Navigator.pop(context),
+            child: Container(padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16), decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(30)), child: const Text('Start Shopping', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _placeOrder(String userId, CartProvider cartProvider, OrderProvider orderProvider) async {
+    setState(() => _isPlacing = true);
+    try {
+      final items = cartProvider.items.map((e) => e.toMap()).toList();
+      final success = await orderProvider.placeOrder(userId: userId, items: items, totalAmount: cartProvider.totalAmount, address: 'Default Address');
+
+      if (success && mounted) {
+        await cartProvider.clearCart(userId);
+        _showSuccessPopup();
+      } else if (mounted) {
+        _showErrorPopup(orderProvider.error ?? 'Failed to place order.');
+      }
+    } catch (e) {
+      if (mounted) _showErrorPopup(e.toString());
+    } finally {
+      if (mounted) setState(() => _isPlacing = false);
+    }
+  }
+
+  void _showSuccessPopup() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.green.shade50, shape: BoxShape.circle), child: const Icon(Icons.check_circle_rounded, color: Colors.green, size: 60)),
+              const SizedBox(height: 24),
+              const Text('Order Confirmed!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              Text('Your premium order has been successfully placed and is being prepared.', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Colors.grey.shade600, height: 1.4)),
+              const SizedBox(height: 32),
+              InkWell(
+                onTap: () { Navigator.pop(context); Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const OrderScreen())); },
+                child: Container(width: double.infinity, height: 55, decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(16)), alignment: Alignment.center, child: const Text('Track Order', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16))),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showErrorPopup(String msg) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle), child: const Icon(Icons.error_outline_rounded, color: Colors.red, size: 60)),
+              const SizedBox(height: 24),
+              const Text('Payment Failed', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              Text(msg, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Colors.grey.shade600, height: 1.4)),
+              const SizedBox(height: 32),
+              InkWell(
+                onTap: () => Navigator.pop(context),
+                child: Container(width: double.infinity, height: 55, decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(16)), alignment: Alignment.center, child: const Text('Try Again', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16))),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

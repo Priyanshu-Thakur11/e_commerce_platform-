@@ -23,13 +23,15 @@ class ProductModel {
     this.createdAt,
   });
 
-  /// Convert Firestore document to ProductModel
   factory ProductModel.fromMap(Map<String, dynamic> map, String docId) {
     return ProductModel(
       id: docId,
       name: map['name'] ?? '',
       description: map['description'] ?? '',
-      imageUrl: map['imageUrl'] ?? '',
+
+      // 🔥 FIX: support both keys
+      imageUrl: map['imageUrl'] ?? map['image'] ?? '',
+
       price: (map['price'] ?? 0).toDouble(),
       stock: map['stock'] ?? 0,
       category: map['category'] ?? '',
@@ -38,7 +40,6 @@ class ProductModel {
     );
   }
 
-  /// Convert ProductModel to Firestore document
   Map<String, dynamic> toMap() {
     return {
       'name': name,

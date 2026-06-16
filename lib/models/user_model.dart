@@ -5,6 +5,7 @@ class UserModel {
   final String email;
   final String name;
   final String role;
+  final String? imageUrl;
   final Timestamp? createdAt;
 
   UserModel({
@@ -12,6 +13,7 @@ class UserModel {
     required this.email,
     required this.name,
     required this.role,
+    this.imageUrl,
     this.createdAt,
   });
 
@@ -21,16 +23,21 @@ class UserModel {
       email: map['email'] ?? '',
       name: map['name'] ?? '',
       role: map['role'] ?? 'buyer',
+      imageUrl: map['imageUrl'],
       createdAt: map['createdAt'],
     );
   }
 
   Map<String, dynamic> toMap() {
-    return {
+    final data = <String, dynamic>{
       'email': email,
       'name': name,
       'role': role,
-      'createdAt': FieldValue.serverTimestamp(),
+      'createdAt': createdAt ?? FieldValue.serverTimestamp(),
     };
+    if (imageUrl != null) {
+      data['imageUrl'] = imageUrl;
+    }
+    return data;
   }
 }
